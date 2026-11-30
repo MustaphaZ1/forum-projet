@@ -95,15 +95,24 @@ zoneMessages.addEventListener('submit', (e)=>{
         fetch('supprimer_message_prive.php', {
             method: 'POST', body: donnees
         })
-        .then(response=>response.json())
-        .then(resultat=>{
-            if (resultat.succes){
-                chargerMessages(); // RECHARGE LA LISTE DES MSG SI LA SUPPRESSION A REUSSI
-            } else {
-                alert(resultat.erreur || 'Erreur lors de la suppression');
+        // 1. On récupère d'abord la réponse sous forme de texte brut
+        .then(response => response.text()) 
+        .then(texte => {
+            try {
+                // 2. On essaie de la transformer en JSON
+                const resultat = JSON.parse(texte); 
+                if (resultat.succes){
+                    chargerMessages(); 
+                } else {
+                    alert(resultat.erreur || 'Erreur lors de la suppression');
+                }
+            } catch (err) {
+                // 3. Si le JSON est invalide, on affiche le texte brut reçu du PHP
+                console.error("Le PHP n'a pas renvoyé du JSON ! Contenu reçu :", texte);
+                alert("Erreur technique serveur. Regardez la console (F12).");
             }
         })
-        .catch(erreur=>console.error('Erreur suppression :', erreur));
+        .catch(erreur => console.error('Erreur réseau :', erreur));
     }
 });
 // FONCTION DE CHARGEMENT DES MSG VIA AJAX

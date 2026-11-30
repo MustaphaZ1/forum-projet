@@ -78,10 +78,23 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         exit; 
     }
 }
-// 5. RECUPERATIOIN ET ORGANISATION DES MESSAGES DU SUJET
-// Récupérer les messages et les réponses avec l'auteur
-$stmt=$pdo->prepare('SELECT messages.*, utilisateurs.pseudo, parent.contenu AS parent_contenu,parent_user.pseudo AS parent_pseudo FROM messages JOIN utilisateurs ON messages.id_utilisateur=utilisateurs.id_utilisateur LEFT JOIN messages AS parent ON messages.id_message_1=parent.id_message LEFT JOIN utilisateurs AS parent_user ON parent.id_utilisateur=parent_user.id_utilisateur WHERE messages.id_sujet=? ORDER BY messages.date_creation ASC');
-$stmt->execute([$id_sujet]);
+// 5. RECUPERATION ET ORGANISATION DES MESSAGES DU SUJET (avec les réactions)
+$id_utilisateur_actuel = $_SESSION['id_utilisateur'] ?? 0;
+
+$stmt=$pdo->prepare('
+    SELECT messages.*, utilisateurs.pseudo, parent.contenu AS parent_contenu, parent_user.pseudo AS parent_pseudo,
+           COUNT(reactions.id_reaction) AS total_likes,
+           MAX(CASE WHEN reactions.id_utilisateur = ? THEN 1 ELSE 0 END) AS a_like
+    FROM messages 
+    JOIN utilisateurs ON messages.id_utilisateur=utilisateurs.id_utilisateur 
+    LEFT JOIN messages AS parent ON messages.id_message_1=parent.id_message 
+    LEFT JOIN utilisateurs AS parent_user ON parent.id_utilisateur=parent_user.id_utilisateur 
+    LEFT JOIN reactions ON messages.id_message = reactions.id_message
+    WHERE messages.id_sujet=? 
+    GROUP BY messages.id_message
+    ORDER BY messages.date_creation ASC
+');
+$stmt->execute([$id_utilisateur_actuel, $id_sujet]);
 $messages=$stmt->fetchAll();
 // On passe les messages récupérés dans notre fonction pour créer l'arbre de discussion
 $messages= trierEnThread($messages);
@@ -119,6 +132,20 @@ $messages= trierEnThread($messages);
                         <?php if (isset($_SESSION['pseudo'])): ?>
                             <button type="button" class="btn btn-sm btn-outline-secondary btn-repondre" data-id="<?= $message['id_message'] ?>" data-pseudo="<?= htmlspecialchars($message['pseudo']) ?>">Répondre à ce message
                             </button>
+                        <?php endif; ?>
+                    </div>
+                        <!-- Bouton de réaction (Like) -->
+                    <div class="mt-2">
+                        <?php if (isset($_SESSION['pseudo'])): ?>
+                            <button class="btn btn-sm btn-outline-danger btn-like p-1 px-2" data-id="<?= $message['id_message'] ?>">
+                                <span class="coeur"><?= $message['a_like'] ? '❤️' : '🤍' ?></span> 
+                                <span class="compteur"><?= $message['total_likes'] ?></span>
+                            </button>
+                        <?php else: ?>
+                            <!-- Si non connecté, on affiche juste le compteur en lecture seule -->
+                            <span class="btn btn-sm btn-outline-secondary disabled p-1 px-2">
+                                🤍 <?= $message['total_likes'] ?>
+                            </span>
                         <?php endif; ?>
                     </div>
                 <!-- Affiche le bouton supprimer seulement si l'utilisateur est l'auteur-->
@@ -168,6 +195,44 @@ $messages= trierEnThread($messages);
         document.getElementById('annuler-reponse').addEventListener('click', function(){
             document.getElementById('id_message_1').value = '';
             document.getElementById('reponse-a').classList.add('d-none');
+        });
+
+                // --- GESTION DES RÉACTIONS (LIKE) ---
+        document.addEventListener('click', async (e) => {
+            const bouton = e.target.closest('.btn-like');
+            if (!bouton) return;
+
+            e.preventDefault();
+            
+            const idMessage = bouton.dataset.id;
+            const coeur = bouton.querySelector('.coeur');
+            const compteur = bouton.querySelector('.compteur');
+
+            // Animation visuelle
+            coeur.style.transform = 'scale(1.3)';
+            setTimeout(() => coeur.style.transform = 'scale(1)', 150);
+
+            const donnees = new FormData();
+            donnees.append('id_message', idMessage);
+            // On récupère le token CSRF depuis n'importe quel formulaire de la page
+            const csrfInput = document.querySelector('input[name="csrf_token"]');
+            if (csrfInput) {
+                donnees.append('csrf_token', csrfInput.value);
+            }
+
+            try {
+                const reponse = await fetch('api_reaction.php', { method: 'POST', body: donnees });
+                const resultat = await reponse.json();
+
+                if (resultat.succes) {
+                    compteur.textContent = resultat.total;
+                    coeur.textContent = resultat.action === 'ajoute' ? '❤️' : '🤍';
+                } else {
+                    alert(resultat.erreur || 'Erreur lors de la réaction');
+                }
+            } catch (err) {
+                console.error('Erreur réaction :', err);
+            }
         });
     </script>
 <?php require_once __DIR__ . '/../includes/footer.php' ?>

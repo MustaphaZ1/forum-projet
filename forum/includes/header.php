@@ -17,12 +17,23 @@ if (!in_array($page_actuelle, $pages_messagerie, true)) {
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+        'analytics_storage': 'denied',
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied'
+    });
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forum</title>
+    <title><?php echo isset($pageTitle) ? $pageTitle : 'Forum'; ?></title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/forum/public/css/bootstrap.min.css">
     <link rel="stylesheet" href="/forum/public/assets/theme.css">
+    <link rel="stylesheet" href="/forum/public.assets/theme_chifoumi.css">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
