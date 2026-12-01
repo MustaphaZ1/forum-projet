@@ -1,15 +1,23 @@
 <?php
-session_start();
+    ini_set('display_errors', 1);
+error_reporting(E_ALL);
+$pageTitle = 'Accueil';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/header.php';
 $pdo=getPDO();
+$stmt=$pdo->query('SELECT * FROM categories ORDER BY ordre DESC');
+$categories=$stmt->fetchAll();
 ?>
         <main>
-        <?php 
-        $pdo=getPDO();
-        $stmt=$pdo->query('SELECT * FROM categories ORDER BY ordre DESC');
-        $categories=$stmt->fetchAll(); ?>
+        <a href="game/Zombie-Web/zombillimited.html" class="btn btn-primary btn-sm mb-3">Call Zombies</a>
+        <a href="mini-jeu-snake.php" class="btn btn-primary btn-sm mb-3">Mini-jeu du Serpent</a>
+        <a href="mini-jeu-memory.php" class="btn btn-primary btn-sm mb-3">Mini-jeu Memoire</a>
+        <a href="mini-jeu-taupe.php" class="btn btn-primary btn-sm mb-3">Mini-jeu des Taupes</a>
+        <a href="mini-jeu-pendu.php" class="btn btn-primary btn-sm mb-3">Mini-jeu du Pendu</a>
+        <a href="mini-jeu-chifoumi.php" class="btn btn-primary btn-sm mb-3">Mini-jeu Chifoumi</a>
+        <a href="mini-jeu-plus_moins.php" class="btn btn-primary btn-sm mb-3">Mini-jeu Plus/Moins</a>
         <?php if (isset($_SESSION['pseudo'])): ?>
+            <br>
             <a href="nouvelle_categorie.php" class="btn btn-primary mb-3">Ajouter une nouvelle catégorie</a>
         <?php endif; ?>
         <div class="list-group mt-4">

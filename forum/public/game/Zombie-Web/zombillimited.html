@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>The Walking Dead Web - Beta 0.0.7</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="damage-flash"></div>
+  <div id="menu">
+    <h1 id="title">SURVIE : DEAD ZONE - BETA 0.0.7</h1>
+    <p id="msg">Cliquez n'importe où pour entrer dans le bâtiment<br><br>
+    <b>ZQSD</b> : Bouger | <b>Shift</b> : Sprinter | <b>Souris / Flèches</b> : Viser | <b>Clic / Espace</b> : Tirer | <b>R</b> : Recharger | <b>F</b> : Barricade</p>
+  </div>
+
+  <div id="shop-hud">
+    <b>ÉQUIPEMENT (Touches) :</b><br>
+    Fusil à Pompe : <span id="p-shotgun">500 pts</span><br>
+    Mitraillette MP5 : <span id="p-smg">1000 pts</span><br>
+    Fusil d'Assaut M4 : <span id="p-rifle">2000 pts</span><br>
+    Bandages (+50 Vie) : 300 pts
+  </div>
+
+  <canvas id="radar" width="150" height="150"></canvas>
+  <div id="prompt">Appuyez sur [F] pour déblayer la barricade (750 pts)</div>
+  <div id="bonus-banner">TIR EN PLEINE TÊTE !</div>
+  <div id="cross"></div>
+  <div id="hitmarker"></div>
+
+  <div id="hud">
+    Vague: <span id="r">1</span> | Santé: <span id="h">100</span>% | Ressources: <span id="s">200</span>
+  </div>
+  <div id="ammo-hud">
+    <span id="w-name">PISTOLET 9MM</span><br>
+    <span id="ammo">8</span> / <span id="max-ammo">8</span>
+  </div>
+
+  <canvas id="c"></canvas>
+
+  <script src="audio.js"></script>
+  <script src="map.js"></script>
+  <script src="sprites.js"></script>
+  <script src="weapons.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+body {
+  margin: 0; overflow: hidden; background: #000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none;
+}
+canvas#c { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+
+#hud {
+  position: absolute; bottom: 20px; left: 20px; color: #fff;
+  font-size: 22px; font-weight: bold; text-shadow: 2px 2px 4px #000; pointer-events: none;
+}
+#ammo-hud {
+  position: absolute; bottom: 20px; right: 25px; color: #ffcc00;
+  font-size: 26px; font-weight: bold; text-shadow: 2px 2px 4px #000; text-align: right; pointer-events: none;
+}
+#shop-hud {
+  position: absolute; top: 15px; left: 15px; color: #ddd; font-size: 14px;
+  background: rgba(10, 10, 15, 0.75); padding: 12px 16px;
+  border-left: 4px solid #e62e2e; border-radius: 4px; pointer-events: none; line-height: 1.6;
+}
+#radar {
+  position: absolute; top: 15px; right: 15px; width: 150px; height: 150px;
+  background: rgba(0, 15, 0, 0.75); border: 2px solid #444; border-radius: 50%; pointer-events: none;
+}
+#prompt {
+  position: absolute; top: 60%; left: 50%; transform: translate(-50%, -50%);
+  color: #4df; font-size: 20px; font-weight: bold; text-shadow: 2px 2px #000;
+  background: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 6px;
+  display: none; pointer-events: none;
+}
+#bonus-banner {
+  position: absolute; top: 18%; left: 50%; transform: translate(-50%, -50%);
+  color: #ffdd00; font-size: 32px; font-weight: bold; text-shadow: 0 0 10px #f80;
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+#cross {
+  position: absolute; top: 50%; left: 50%; width: 14px; height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%;
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+#damage-flash {
+  position: absolute; inset: 0; background: rgba(255, 0, 0, 0);
+  pointer-events: none; transition: background 0.1s;
+}
+#menu {
+  position: absolute; inset: 0; background: rgba(5, 5, 10, 0.9);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  color: #fff; cursor: pointer; text-align: center; z-index: 10;
+}
+h1 { font-size: 50px; color: #ff3333; margin: 0 0 15px; letter-spacing: 3px; text-transform: uppercase; }
+p { font-size: 18px; color: #ccc; line-height: 1.6; }
+#hitmarker {
+  position: absolute; top: 50%; left: 50%; width: 22px; height: 22px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none; opacity: 0; transition: opacity 0.08s;
+}
+#hitmarker::before, #hitmarker::after {
+  content: ''; position: absolute; background: currentColor;
+}
+#hitmarker::before { top: 0; left: 10px; width: 2px; height: 22px; }
+#hitmarker::after { top: 10px; left: 0; width: 22px; height: 2px; }

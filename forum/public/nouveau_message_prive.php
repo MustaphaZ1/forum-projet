@@ -1,22 +1,29 @@
 <?php
-session_start();
+$pageTitle = 'Envoyer un message privé';
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/header.php';
 if (!isset($_SESSION['id_utilisateur'])){
     header('Location: connexion.php');
-    exit;;
+    exit;
 }
 $pdo=getPDO();
 $resultats=[];
 $recherche='';
+$recherche_soi=false;
 if ($_SERVER['REQUEST_METHOD']==='GET'){
     $recherche=trim($_GET['pseudo']??'');
     if ($recherche !==''){
-        $stmt=$pdo->prepare('SELECT id_utilisateur, pseudo FROM utilisateurs WHERE pseudo LIKE ? AND id_utilisateur !=? ORDER BY pseudo ASC LIMIT 10');
-        $stmt->execute(['%'.$recherche.'%', $_SESSION['id_utilisateur']]);
-        $resultats=$stmt->fetchAll();
+        $stmt=$pdo->prepare('SELECT id_utilisateur, pseudo FROM utilisateurs WHERE pseudo LIKE ? ORDER BY pseudo ASC LIMIT 10');
+        $stmt->execute(['%'.$recherche.'%']);
+        foreach ($stmt->fetchAll() as $u){
+            if ((int) $u['id_utilisateur'] === (int) $_SESSION['id_utilisateur']){
+                $recherche_soi=true;
+            } else {
+                $resultats[]=$u;
+            }
+        }
     }
 }
+require_once __DIR__ . '/../includes/header.php';
 ?>
 <body>
     <p><a href="/forum/public/index.php">&larr; Retour à l'accueil</a></p>

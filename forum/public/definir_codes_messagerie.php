@@ -1,5 +1,4 @@
 <?php
-session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/csrf.php';
 if (!isset($_SESSION['id_utilisateur'])) {
@@ -9,14 +8,12 @@ if (!isset($_SESSION['id_utilisateur'])) {
 $pdo = getPDO();
 $erreur = '';
 $success = '';
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verifier();
     $code_acces = trim($_POST['code_acces'] ?? '');
     $code_acces_confirm = trim($_POST['code_acces_confirm'] ?? '');
     $code_piege = trim($_POST['code_piege'] ?? '');
     $code_piege_confirm = trim($_POST['code_piege_confirm'] ?? '');
-
     if (!preg_match('/^\d{4}$/', $code_acces) || !preg_match('/^\d{4}$/', $code_piege)) {
         $erreur = 'Les deux codes doivent être composés de 4 chiffres.';
     } elseif ($code_acces !== $code_acces_confirm || $code_piege !== $code_piege_confirm) {
@@ -38,9 +35,7 @@ require_once __DIR__ . '/../includes/header.php';
 <main>
     <h1>Codes d'accès à la messagerie</h1>
     <p class="text-muted">Définis un code à 4 chiffres pour accéder à ta messagerie, et un autre piège.</p>
-    <?php if ($erreur): ?>
-        <div class="alert alert-danger"><?= htmlspecialchars($erreur) ?></div>
-    <?php endif; ?>
+    <?php if ($erreur): ?><div class="alert alert-danger"><?= htmlspecialchars($erreur) ?></div><?php endif; ?>
     <?php if ($success): ?>
         <div class="alert alert-success"><?= htmlspecialchars($success) ?> Redirection dans <span id="compte">3</span> secondes...</div>
         <script>

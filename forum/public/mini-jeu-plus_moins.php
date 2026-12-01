@@ -1,5 +1,5 @@
-<?php 
-session_start();
+<?php
+$pageTitle = 'Mini-jeu Juste Prix';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/header.php';
 $id_utilisateur = $_SESSION['id_utilisateur'];

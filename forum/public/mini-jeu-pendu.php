@@ -1,11 +1,11 @@
-<?php 
-session_start();
+<?php
+$pageTitle = 'Mini-jeu Pendu';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/header.php';
 $id_utilisateur = $_SESSION['id_utilisateur'];
 // Configuration du jeu
 define('MAX_ERRORS', 6);
-$liste_mots = ['DEVELOPPEUR', 'FORUM', 'PHP', 'HTML', 'CSS', 'JAVASCRIPT', 'BASE', 'DONNEES', 'ROBOT', 'ORDINATEUR', 'CODE', 'LOGICIEL'];
+$liste_mots = ['ROBOT','MAISON','LAPIN','BALLON','PAPILLON','BOULANGER','ATTRACTION','AVENTURE','LYNX','PARAPLUIE','BOUSSOLE','COURGETTE','GINGEMBRE','FRAMBOISE','ORDINATEUR',];
 // Initialisation ou réinitialisation du jeu
 if (!isset($_SESSION['word_to_guess']) || isset($_POST['reset'])) {
     $mot_choisi = $liste_mots[array_rand($liste_mots)];
@@ -36,11 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['letter']) && !$_SESSI
         }
     }
     if ($word_revealed) {
-        $_SESSION['message'] = "🎉 Incroyable ! Vous avez trouvé le mot secret !";
+        $_SESSION['message'] = "Bien joué ! Vous avez trouvé le mot secret !";
         $_SESSION['victory'] = true;
         $_SESSION['game_over'] = true;
     } elseif ($_SESSION['errors'] >= MAX_ERRORS) {
-        $_SESSION['message'] = "💥 Dommage ! Le mot secret était : " . $_SESSION['word_to_guess'];
+        $_SESSION['message'] = "Dommage ! Le mot secret était : " . $_SESSION['word_to_guess'];
         $_SESSION['game_over'] = true;
     }
 }

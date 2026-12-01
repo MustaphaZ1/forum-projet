@@ -1,5 +1,4 @@
 // GENERATION ET STOCKAGE DES CLES DE CHIFFREMENT DE BOUT EN BOUT
-
 // Dérive une clé AES à partir du mot de passe de l'utilisateur, via PBKDF2.
 async function deriverCleDepuisMotDePasse(motDePasse, selBase64) {
     const sel = selBase64 ? base64ToArrayBuffer(selBase64) : crypto.getRandomValues(new Uint8Array(16));
@@ -11,7 +10,7 @@ async function deriverCleDepuisMotDePasse(motDePasse, selBase64) {
         ['deriveKey']
     );
     const cleDerivee = await crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: sel, iterations: 250000, hash: 'SHA-256' },
+        { name: 'PBKDF2', salt: sel, iterations: 600000, hash: 'SHA-256' },
         materiauCle,
         { name: 'AES-GCM', length: 256 },
         false,
@@ -19,7 +18,6 @@ async function deriverCleDepuisMotDePasse(motDePasse, selBase64) {
     );
     return { cleDerivee, sel };
 }
-
 // Génère la paire de clés ECDH de l'utilisateur (publique + privée)
 async function genererPaireCles() {
     return await crypto.subtle.generateKey(
@@ -28,7 +26,6 @@ async function genererPaireCles() {
         ['deriveKey']
     );
 }
-
 // Chiffre la clé privée (au format JWK) avec la clé dérivée du mot de passe
 async function chiffrerClePrivee(clePrivee, cleDerivee) {
     const clePriveeJwk = await crypto.subtle.exportKey('jwk', clePrivee);
@@ -37,13 +34,11 @@ async function chiffrerClePrivee(clePrivee, cleDerivee) {
     const chiffre = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cleDerivee, donnees);
     return { chiffre: arrayBufferToBase64(chiffre), iv: arrayBufferToBase64(iv) };
 }
-
 // Exporte la clé publique au format JWK, prête à être envoyée au serveur
 async function exporterClePublique(clePublique) {
     const jwk = await crypto.subtle.exportKey('jwk', clePublique);
     return JSON.stringify(jwk);
 }
-
 // Fonctions utilitaires de conversion
 function arrayBufferToBase64(buffer) {
     return btoa(String.fromCharCode(...new Uint8Array(buffer)));
@@ -51,14 +46,13 @@ function arrayBufferToBase64(buffer) {
 function base64ToArrayBuffer(base64) {
     return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
 }
-
 // FONCTION PRINCIPALE : génère tout et prépare les données à envoyer au serveur
 async function activerChiffrementE2E(motDePasse) {
+    motDePasse = motDePasse.normalize('NFKC');
     const { cleDerivee, sel } = await deriverCleDepuisMotDePasse(motDePasse, null);
     const paireCles = await genererPaireCles();
     const clePubliqueExportee = await exporterClePublique(paireCles.publicKey);
     const { chiffre, iv } = await chiffrerClePrivee(paireCles.privateKey, cleDerivee);
-
     return {
         cle_publique: clePubliqueExportee,
         cle_privee_chiffree: chiffre,
@@ -67,7 +61,6 @@ async function activerChiffrementE2E(motDePasse) {
     };
 }
 // STOCKAGE DE LA CLE PRIVEE DECHIFFREE (IndexedDB, clé non-extractable)
-
 function ouvrirBaseCles() {
     return new Promise((resolve, reject) => {
         const requete = indexedDB.open('forum_e2e', 1);
@@ -78,7 +71,6 @@ function ouvrirBaseCles() {
         requete.onerror = () => reject(requete.error);
     });
 }
-
 async function stockerClePriveeDechiffree(clePriveeCryptoKey) {
     const db = await ouvrirBaseCles();
     return new Promise((resolve, reject) => {
@@ -88,7 +80,6 @@ async function stockerClePriveeDechiffree(clePriveeCryptoKey) {
         tx.onerror = () => reject(tx.error);
     });
 }
-
 async function recupererClePriveeDechiffree() {
     const db = await ouvrirBaseCles();
     return new Promise((resolve, reject) => {
@@ -98,7 +89,6 @@ async function recupererClePriveeDechiffree() {
         requete.onerror = () => reject(requete.error);
     });
 }
-
 async function effacerClePriveeDechiffree() {
     const db = await ouvrirBaseCles();
     return new Promise((resolve, reject) => {
@@ -112,13 +102,10 @@ async function effacerClePriveeDechiffree() {
 async function deverrouillerClePrivee(motDePasse, cleChiffreeBase64, ivBase64, selBase64) {
     motDePasse = motDePasse.normalize('NFKC'); // uniformise les caractères accentués
     const { cleDerivee } = await deriverCleDepuisMotDePasse(motDePasse, selBase64);
-
     const iv = base64ToArrayBuffer(ivBase64);
     const chiffre = base64ToArrayBuffer(cleChiffreeBase64);
-
     const dechiffre = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cleDerivee, chiffre);
     const clePriveeJwk = JSON.parse(new TextDecoder().decode(dechiffre));
-
     // Réimporte la clé privée en mode non-extractable : une fois importée ainsi,
     // sa valeur brute ne peut plus jamais être relue, même via du JS malveillant.
     const clePriveeCryptoKey = await crypto.subtle.importKey(
@@ -128,7 +115,6 @@ async function deverrouillerClePrivee(motDePasse, cleChiffreeBase64, ivBase64, s
         false,
         ['deriveKey']
     );
-
     await stockerClePriveeDechiffree(clePriveeCryptoKey);
 }
 // DERIVATION DE LA CLE PARTAGEE (ECDH) entre ma clé privée et la clé publique du destinataire
@@ -137,7 +123,6 @@ async function deriverClePartagee(clePubliqueDestinataireJwkString) {
     if (!clePriveeCryptoKey) {
         throw new Error('Clé privée non disponible — reconnecte-toi.');
     }
-
     const clePubliqueJwk = JSON.parse(clePubliqueDestinataireJwkString);
     const clePubliqueDestinataire = await crypto.subtle.importKey(
         'jwk',
@@ -146,7 +131,6 @@ async function deriverClePartagee(clePubliqueDestinataireJwkString) {
         false,
         []
     );
-
     return await crypto.subtle.deriveKey(
         { name: 'ECDH', public: clePubliqueDestinataire },
         clePriveeCryptoKey,
@@ -155,7 +139,6 @@ async function deriverClePartagee(clePubliqueDestinataireJwkString) {
         ['encrypt', 'decrypt']
     );
 }
-
 // CHIFFRE un message avec la clé partagée
 async function chiffrerMessageE2E(texte, clePubliqueDestinataireJwkString) {
     const clePartagee = await deriverClePartagee(clePubliqueDestinataireJwkString);
@@ -167,7 +150,6 @@ async function chiffrerMessageE2E(texte, clePubliqueDestinataireJwkString) {
         iv: arrayBufferToBase64(iv)
     };
 }
-
 // DECHIFFRE un message avec la clé partagée
 async function dechiffrerMessageE2E(contenuChiffreBase64, ivBase64, clePubliqueAutrePartieJwkString) {
     const clePartagee = await deriverClePartagee(clePubliqueAutrePartieJwkString);

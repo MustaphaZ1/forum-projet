@@ -18,6 +18,7 @@
     margin-bottom: 20px;
     font-weight: bold;
     font-size: 1.1em;
+    color: #333333;
 }
 .score {
     background: #eef2f7;
@@ -32,18 +33,19 @@
     background-color: #f8f9fa;
     padding: 15px;
     border-radius: 8px;
-    font-weight: 500;
+    font-weight: 600;
+    color: #333333;
     border-left: 4px solid #4a90e2;
 }
 /* Changements de couleur dynamiques selon le résultat */
 #game-detail.victory {
     background-color: #d4edda;
-    color: #155724;
+    color: #155724 !important;
     border-left-color: #2ecc71;
 }
 #game-detail.defeat {
     background-color: #f8d7da;
-    color: #721c24;
+    color: #721c24 !important;
     border-left-color: #e74c3c;
 }
 .game-form {

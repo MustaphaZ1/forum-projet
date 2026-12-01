@@ -1,7 +1,7 @@
 <?php
-session_start();
+$pageTitle = 'Nouveau Sujet';
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/csrf.php';
 if (!isset($_SESSION['id_utilisateur'])){
     header('Location: connexion.php');
     exit;
@@ -29,12 +29,13 @@ if ($_SERVER['REQUEST_METHOD']==='POST'){
         $stmt->execute([$titre, $id_categorie, $_SESSION['id_utilisateur']]);
         $id_sujet=$pdo->lastInsertId();
         // Créer le premier message du sujet
-        $stmt=$pdo->prepare('INSERT INTO messages (contenu,id_sujet,id_utilisateur) VALUES (?, ?, ?)');
-        $stmt->execute([$contenu, $id_sujet, $_SESSION['id_utilisateur']]);
+        $stmt=$pdo->prepare('INSERT INTO messages (titre,contenu,id_sujet,id_utilisateur) VALUES (?, ?, ?, ?)');
+        $stmt->execute([$titre, $contenu, $id_sujet, $_SESSION['id_utilisateur']]);
         header('Location: sujet.php?id_sujet=' . $id_sujet);
         exit;
     }
 }
+require_once __DIR__ . '/../includes/header.php';
 ?>
         <main>
         <h1>Nouveau sujet</h1>

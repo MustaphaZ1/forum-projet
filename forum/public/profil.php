@@ -1,7 +1,6 @@
 <?php
-session_start();
+$pageTitle = 'Mon Profil';
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/header.php';
 if (!isset($_SESSION['id_utilisateur'])){
     header('Location: connexion.php');
     exit;
@@ -12,17 +11,18 @@ $stmt=$pdo->prepare('SELECT * FROM utilisateurs WHERE id_utilisateur=?');
 $stmt->execute([$_SESSION['id_utilisateur']]);
 $utilisateur=$stmt->fetch();
 // Nombre de sujets créés
-$stmt=$pdo->prepare('SELECT id_sujet FROM sujets WHERE id_utilisateur=?');
+$stmt=$pdo->prepare('SELECT COUNT(*) FROM sujets WHERE id_utilisateur=?');
 $stmt->execute([$_SESSION['id_utilisateur']]);
-$nb_sujets=$stmt->rowCount();
+$nb_sujets=$stmt->fetchColumn();
 // Nombre total de messages postés (sujets+réponses confondus)
-$stmt=$pdo->prepare('SELECT id_message FROM messages WHERE id_utilisateur=?');
+$stmt=$pdo->prepare('SELECT COUNT(*) FROM messages WHERE id_utilisateur=?');
 $stmt->execute([$_SESSION['id_utilisateur']]);
-$nb_messages=$stmt->rowCount();
+$nb_messages=$stmt->fetchColumn();
 // Nombre de reponses uniquement
-$stmt=$pdo->prepare('SELECT id_message FROM messages WHERE id_utilisateur=? AND id_message NOT IN (SELECT MIN(id_message) FROM messages GROUP BY id_sujet)');
+$stmt=$pdo->prepare('SELECT COUNT(*) FROM messages WHERE id_utilisateur=? AND id_message NOT IN (SELECT MIN(id_message) FROM messages GROUP BY id_sujet)');
 $stmt->execute([$_SESSION['id_utilisateur']]);
-$nb_reponses=$stmt->rowCount();
+$nb_reponses=$stmt->fetchColumn();
+require_once __DIR__ . '/../includes/header.php';
 ?>
         <main>
         <p><a href="/forum/public/index.php">&larr; Retour aux catégories</a></p>
@@ -61,6 +61,7 @@ $nb_reponses=$stmt->rowCount();
                     </div>
                 </div>
             </div>
+            <a href="activer_chiffrement_e2e.php" class="btn btn-outline-secondary btn-sm mt-2 mb-0">Activer le chiffrement E2E</a>
         </div>
         </main>
 <?php require_once __DIR__ . '/../includes/footer.php' ?>

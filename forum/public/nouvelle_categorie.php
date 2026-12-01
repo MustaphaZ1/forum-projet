@@ -1,7 +1,7 @@
 <?php
-session_start();
+$pageTitle = 'Nouvelle Catégorie';
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/csrf.php';
 if (!isset($_SESSION['id_utilisateur'])){
     header('Location: connexion.php');
     exit;
@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST'){
         exit;
     }
 }
+require_once __DIR__ . '/../includes/header.php';
 ?>
         <main>
         <h1>Nouvelle catégorie</h1>

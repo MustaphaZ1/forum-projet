@@ -1,9 +1,6 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors',1);
-session_start();
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/csrf.php';
 $pdo=getPDO();
 // Il faut etre connecté pour modifier un message
 if(!isset($_SESSION['id_utilisateur'])){
@@ -33,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST'){
     header('Location: sujet.php?id_sujet=' . $message['id_sujet']);
     exit;
 }
+require_once __DIR__ . '/../includes/header.php';
 ?>
 <main>
     <h1>Modifier le message</h1>

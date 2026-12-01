@@ -1,7 +1,5 @@
 <?php
-session_start();
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/header.php';
 if (!isset($_SESSION['id_utilisateur'])){
     header('Location: connexion.php');
     exit;
@@ -24,5 +22,6 @@ $stmt=$pdo->prepare('DELETE FROM sujets WHERE id_sujet=?');
 $stmt->execute([$id_sujet]);
 header('Location: categorie.php?id_categorie='.$sujet['id_categorie']);
 exit;
+require_once __DIR__ . '/../includes/header.php';
 ?>
 <?php require_once __DIR__ . '/../includes/footer.php' ?>

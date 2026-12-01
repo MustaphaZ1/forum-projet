@@ -1,7 +1,5 @@
-<?php 
-session_start();
+<?php
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/header.php';
 $id_categorie=$_GET['id_categorie'] ?? null;
 if (!$id_categorie || !ctype_digit((string)$id_categorie)){
     die('Catégorie invalide.');
@@ -18,6 +16,8 @@ if (!$categorie){
 $stmt=$pdo->prepare('SELECT sujets.*, utilisateurs.pseudo FROM sujets JOIN utilisateurs ON sujets.id_utilisateur=utilisateurs.id_utilisateur WHERE sujets.id_categorie=? ORDER BY sujets.date_creation DESC');
 $stmt->execute([$id_categorie]);
 $sujets=$stmt->fetchAll();
+$pageTitle = $categorie['nom'];
+require_once __DIR__ . '/../includes/header.php';
 ?>
 <p><a href="/forum/public/index.php">&larr; Retour aux catégories</a></p>
         <main>
@@ -41,5 +41,4 @@ $sujets=$stmt->fetchAll();
             <?php endif; ?>
         </div>
         </main>
-
 <?php require_once __DIR__ . '/../includes/footer.php' ?>

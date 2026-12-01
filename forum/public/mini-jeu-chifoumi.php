@@ -1,10 +1,12 @@
-
-<?php 
+<?php
+$pageTitle = 'Mini-jeu Chifoumi';
+require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/header.php';
+$id_utilisateur=$_SESSION['id_utilisateur'];
 ?>
+<p><a href="/forum/public/index.php">&larr; Retour à l'accueil</a></p>
 <div class="game-container">
     <h1>Chifoumi</h1>
-    
     <div class="scoreboard">
         <div>Joueur: <span id="player-score" class="score">0</span></div>
         <div>Robot: <span id="computer-score" class="score">0</span></div>
@@ -74,6 +76,4 @@ require_once __DIR__ . '/../includes/header.php';
         document.getElementById('game-status').innerText = "";
     }
 </script>
-
-</body>
-</html>
+<?php require_once __DIR__ . '/../includes/footer.php' ?>

@@ -1,5 +1,4 @@
 <?php
-session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/csrf.php';
 if (!isset($_SESSION['id_utilisateur']) || !isset($_SESSION['messagerie_deverrouillee'])) {
@@ -22,6 +21,7 @@ if (!$interlocuteur) {
 if (!$interlocuteur['cle_publique_e2e']) {
     die('Cet utilisateur n\'a pas activé le chiffrement de bout en bout.');
 }
+$pageTitle = $interlocuteur['pseudo'];
 require_once __DIR__ . '/../includes/header.php';
 ?>
 <body>
@@ -129,7 +129,7 @@ async function chargerMessages() {
         if (dernierIdAffiche === 0) {
             zoneMessages.innerHTML = '';
         }
-        for (const m of nouveaux) {
+                for (const m of nouveaux) {
             let contenu;
             let dechiffre = true;
             try {
@@ -139,14 +139,19 @@ async function chargerMessages() {
                 dechiffre = false;
                 console.error('Erreur déchiffrement message', m.id_message_e2e, err);
             }
-            // ... (le reste de ta boucle ne change pas)
+            const alignement = m.est_moi ? 'justify-content-end' : 'justify-content-start';
+            const classeCard = m.est_moi ? 'message-envoye' : 'message-recu';
+            const div = document.createElement('div');
+            div.className = `d-flex mb-3 ${alignement}`;
+            div.innerHTML = `<div class="card ${classeCard}" style="max-width:70%;"><div class="card-body"><p class="card-text mb-2">${nl2br(contenu)}</p><small>${formaterDate(m.date_envoi)}</small><form method="post" action="supprimer_message_e2e.php" class="mt-1"><input type="hidden" name="id_message_e2e" value="${m.id_message_e2e}"><input type="hidden" name="id_interlocuteur" value="${idInterlocuteur}"><input type="hidden" name="csrf_token" value="${csrfToken}"><button type="submit" class="btn btn-link btn-sm text-decoration-none p-0">Supprimer &#x1F5D1;</button></form></div></div>`;
+            zoneMessages.appendChild(div);
             dernierIdAffiche = m.id_message_e2e;
             if (!m.est_moi && dechiffre) {
                 dernierRecuAMarquer = Number(m.id_message_e2e);
             }
         }
-    zoneMessages.scrollTop = zoneMessages.scrollHeight;
-    await marquerCommeLuSiVisible();
+        zoneMessages.scrollTop = zoneMessages.scrollHeight;
+        await marquerCommeLuSiVisible();
     } catch (err) {
         if (dernierIdAffiche === 0) {
             zoneMessages.innerHTML = '<div class="alert alert-danger">Erreur de chargement des messages.</div>';
@@ -206,5 +211,16 @@ zoneMessages.addEventListener('submit', (e) => {
 });
 chargerMessages();
 setInterval(chargerMessages, 3000);
+    // Envoi avec la touche Entrée (Maj+Entrée pour un saut de ligne)
+const champE2E = document.getElementById('contenu-message-e2e');
+if (champE2E) {
+    champE2E.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('form-envoi-e2e').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
+    });
+}
 </script>
+<script src="js/crypto_e2e.js"></script>
 <?php require_once __DIR__ . '/../includes/footer.php' ?>

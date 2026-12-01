@@ -5,30 +5,42 @@ const idInterlocuteur= new URLSearchParams(window.location.search).get('id_utili
 const zoneMessages= document.getElementById('zone-messages');
 // INITIALISE LA VARIABLE POUR STOCKER L'ID UTILISATEUR CONNECTE
 let idUtilisateurConnecte=null;
+// FONCTION : MARQUER COMME LU
+async function marquerCommeLu() {
+    if (document.hidden) return; // Si l'onglet est en arrière-plan, on ne fait rien
+    try {
+        const donnees = new FormData();
+        donnees.append('marquer_lu', '1');
+        donnees.append('id_interlocuteur', idInterlocuteur);
+        donnees.append('csrf_token', CSRF_TOKEN);
+        
+        const reponse = await fetch('recuperer_message.php?id_interlocuteur=' + idInterlocuteur, { method: 'POST', body: donnees });
+        const resultat = await reponse.json();
+        
+        // Si des messages ont été marqués lus, on met à jour le badge global
+        if (resultat.marques > 0 && typeof majBadgeMessages === 'function') {
+            majBadgeMessages();
+        }
+    } catch (err) {
+        console.error('Erreur marquage lu :', err);
+    }
+}
 // FONCTION D'AFFICHAGE DES MESSAGES
 function afficherMessages(messages){
-    // VIDE LA ZONE DES MESSAGES AVANT DE LES REAFFICHER
-    zoneMessages.innerHTML='';
-    // SI AUCUN MESSAGE AFFICHER UN MESSAGE D'INFORMATION
-    if (messages.length===0){
-        zoneMessages.innerHTML='<div class="alert alert-secondary">Aucun message dans cette conversation</div>';
-        return; // ARRETE L'EXECUTION DE LA FONCTION
-    }
-    // PARCOURT LES MESSAGES POUR LES STRUCTURER ET LES INSERER
     messages.forEach(message => {
-        // ALIGNE LE MESSAGE A DROITE SI L'UTILISATEUR EST L'EXPEDITEUR
         const alignement= message.est_moi ? 'justify-content-end' : 'justify-content-start';
-        // APPLIQUE UNE COULEUR DE CARTE DIFFERENTE SELON L'EXPEDITEUR
-        const couleurCard= message.est_moi ? 'message-envoye' : 'message-recu';
         const classeMessage= message.est_moi ? 'message-envoye' : 'message-recu';
-        // CREE UN ELEMENT DIV POUR ENVELOPPER 1 MESSAGE
         const div= document.createElement('div');
         div.className= `d-flex mb-3 ${alignement}`;
-        // INJECTE LA STRUCTURE HTML DU MESSAGE
-        div.innerHTML= `<div class="card ${classeMessage}" style="max-width: 70%;"><div class="card-body"><p class="card-text mb-2">${nl2br(message.contenu)}</p><small>${formaterDate(message.date_envoi)}</small><form method="post" action="supprimer_message_prive.php" class="mt-1"><input type="hidden" name="id_message_prive" value="${message.id_message_prive}"><input type="hidden" name="id_interlocuteur" value="${idInterlocuteur}"><button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">Supprimer&nbsp;<span class="emoji-fix">\u{1F5D1}</span></button></form></div></div>`;
-        // AJOUTE LA DIV DU MESSAGE DANS LE CONTENEUR PRINCIPAL DES MESSAGES
+        
+        // J'ai aussi appliqué la correction du point 8 ici (plus de color:white inline)
+        div.innerHTML= `<div class="card ${classeMessage}" style="max-width: 70%;"><div class="card-body"><p class="card-text mb-2">${nl2br(message.contenu)}</p><small>${formaterDate(message.date_envoi)}</small><form method="post" action="supprimer_message_prive.php" class="mt-1"><input type="hidden" name="id_message_prive" value="${message.id_message_prive}"><input type="hidden" name="id_interlocuteur" value="${idInterlocuteur}"><input type="hidden" name="csrf_token" value="${CSRF_TOKEN}"><button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">Supprimer&nbsp;<span class="emoji-fix">\u{1F5D1}</span></button></form></div></div>`;
+        
         zoneMessages.appendChild(div);
     });
+    
+    // On scrolle automatiquement vers le bas pour voir le nouveau message
+    zoneMessages.scrollTop = zoneMessages.scrollHeight;
 }
 // FONCTION DE SECURITE
 function escapeHtml(texte){
@@ -81,6 +93,17 @@ if (formEnvoi){
         .catch(erreur=>console.error('Erreur envoi message :',erreur)); // GERE LES ERREURS RESEAU
     });
 }
+// Envoi avec la touche Entrée (Maj+Entrée pour un saut de ligne)
+const champMessage = document.getElementById('contenu-message');
+if (champMessage && formEnvoi) {
+    champMessage.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault(); // Empêche le retour à la ligne
+            // Déclenche l'événement submit que tu as déjà codé plus haut
+            formEnvoi.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
+    });
+}
 // SUPPRESSION D'UN MSG EN AJAX
 zoneMessages.addEventListener('submit', (e)=>{
     const form= e.target;
@@ -99,15 +122,14 @@ zoneMessages.addEventListener('submit', (e)=>{
         .then(response => response.text()) 
         .then(texte => {
             try {
-                // 2. On essaie de la transformer en JSON
                 const resultat = JSON.parse(texte); 
                 if (resultat.succes){
-                    chargerMessages(); 
+                    // On retire directement la bulle de l'écran
+                    form.closest('.d-flex').remove(); 
                 } else {
                     alert(resultat.erreur || 'Erreur lors de la suppression');
                 }
             } catch (err) {
-                // 3. Si le JSON est invalide, on affiche le texte brut reçu du PHP
                 console.error("Le PHP n'a pas renvoyé du JSON ! Contenu reçu :", texte);
                 alert("Erreur technique serveur. Regardez la console (F12).");
             }
@@ -116,18 +138,32 @@ zoneMessages.addEventListener('submit', (e)=>{
     }
 });
 // FONCTION DE CHARGEMENT DES MSG VIA AJAX
+let dernierIdAffiche = 0; // Variable globale
 function chargerMessages(){
-    const visible= document.hidden ? 0 : 1;
-    fetch(`recuperer_message.php?id_interlocuteur=${idInterlocuteur}&visible=${visible}`)
-    .then(response => {
-        const marques= parseInt(response.headers.get('X-Messages-Marques') || '0', 10);
-        if (marques > 0 && typeof majBadgeMessages === 'function') majBadgeMessages();
-        return response.json();
+    fetch(`recuperer_message.php?id_interlocuteur=${idInterlocuteur}&depuis_id=${dernierIdAffiche}`)
+    .then(response => response.json()) // Plus besoin de lire le header X-Messages-Marques
+    .then(messages => {
+        if (messages.length > 0) {
+            if (dernierIdAffiche === 0) {
+                zoneMessages.innerHTML = ''; 
+            }
+            messages.forEach(m => { dernierIdAffiche = Math.max(dernierIdAffiche, m.id_message_prive); });
+            afficherMessages(messages);
+            
+            // NOUVEAU : On marque comme lu en POST juste après avoir affiché les nouveaux messages
+            marquerCommeLu();
+        } else if (dernierIdAffiche === 0) {
+            zoneMessages.innerHTML = '<div class="alert alert-secondary">Aucun message dans cette conversation</div>';
+        }
     })
-    .then(messages => afficherMessages(messages))
     .catch(erreur => console.error('Erreur de chargement des message :', erreur));
 }
 // APPELS INITIAUX ET AUTOMATIQUES
 chargerMessages(); // CHARGE LES MSG IMMEDIATEMENT AU CHARGEMENT DE LA PAGE
 setInterval(chargerMessages, 2800); // ACTUALISE AUTOMATIQUEMENT LES MESSAGES TOUTES LES 2,8S POUR SIMULER LE TEMPS REEL
-document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) chargerMessages(); });
+document.addEventListener('visibilitychange', () => { 
+    if (!document.hidden) {
+        chargerMessages(); 
+        marquerCommeLu(); // On marque aussi comme lu quand on revient sur l'onglet
+    }
+});

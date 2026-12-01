@@ -1,5 +1,4 @@
 <?php
-session_start();
 date_default_timezone_set('Europe/Paris');
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/csrf.php';
@@ -14,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD']!=='POST'){
     echo json_encode(['succes'=>false, 'erreur'=>'Méthode non autorisée']);
     exit;
 }
-csrf_verifier();
+csrf_verifier_json();
 $id_utilisateur=(int)$_SESSION['id_utilisateur'];
 $id_interlocuteur=$_POST['id_interlocuteur']??'';
 $jusqu_id=$_POST['jusqu_id']??'';

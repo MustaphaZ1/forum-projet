@@ -1,13 +1,13 @@
 <?php
-session_start();
 date_default_timezone_set('Europe/Paris');
+$pageTitle = 'Messagerie Privée';
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/fonctions_messages.php';
 if(!isset($_SESSION['id_utilisateur']) || !isset($_SESSION['messagerie_deverrouillee'])){
     header('Location: acces_messagerie.php');
     exit;
 }
+$conversations = [];
 $pdo=getPDO();
 $id_utilisateur=$_SESSION['id_utilisateur'];
 $stmt=$pdo->prepare('SELECT messages_prives.*, expediteur.pseudo AS pseudo_expediteur, destinataire.pseudo AS pseudo_destinataire FROM messages_prives JOIN utilisateurs AS expediteur ON messages_prives.id_expediteur=expediteur.id_utilisateur JOIN utilisateurs AS destinataire ON messages_prives.id_destinataire=destinataire.id_utilisateur WHERE ((messages_prives.id_expediteur=? AND messages_prives.suppression_expediteur=0) OR (messages_prives.id_destinataire=? AND messages_prives.suppression_destinataire=0)) AND (messages_prives.expire_a IS NULL OR messages_prives.expire_a > ?) ORDER BY messages_prives.date_envoi DESC, messages_prives.id_message_prive DESC');
@@ -31,7 +31,7 @@ foreach ($messages as $message){
         $conversations[$id_interlocuteur]=[
             'id_interlocuteur'=>$id_interlocuteur,
             'pseudo'=>$pseudo_interlocuteur,
-            'dernier message'=>$apercu,
+            'dernier_message'=>$apercu,
             'date_envoi'=>$message['date_envoi'],
             'non_lu'=>0
             ];
@@ -65,6 +65,7 @@ foreach ($messages_e2e as $message) {
         $conversations_e2e[$id_interlocuteur_e2e]['non_lu']++;
     }
 }
+require_once __DIR__ . '/../includes/header.php';
 ?>
 <body>
     <p><a href="/forum/public/index.php">&larr; Retour aux catégories</a></p>
@@ -122,6 +123,8 @@ foreach ($messages_e2e as $message) {
                 </a>
             <?php endforeach; ?>
         <?php endif; ?>
+        <div class="alert alert-info mt-3">Les conversations sans cadenas sont chiffrées côté serveur. Les conversations avec 🔒 sont chiffrées de bout en bout.
+       		</div>
     </div>
 </body>
 <?php require_once __DIR__ . '/../includes/footer.php' ?>

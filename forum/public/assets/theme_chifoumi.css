@@ -1,23 +1,15 @@
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f4f7f6;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    color: #333;
-}
 .game-container {
     background-color: #ffffff;
+    color: #333;
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.1);
     padding: 30px;
     max-width: 500px;
     width: 100%;
+    margin: 0 auto;
     text-align: center;
 }
-h1 {
+.game-container h1 {
     color: #2c3e50;
     margin-bottom: 20px;
 }
@@ -82,4 +74,37 @@ h1 {
 }
 .reset-btn:hover {
     background-color: #7f8c8d;
+}
+/* ==========================================================
+   MODE SOMBRE
+   ========================================================== */
+body.dark-mode .game-container {
+    background-color: #2c2c2c;
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .game-container h1 {
+    color: #ffffff;
+}
+
+body.dark-mode .scoreboard {
+    background-color: #1e1e1e;
+}
+
+body.dark-mode .results {
+    background-color: #242424;
+    border-color: #444;
+}
+
+body.dark-mode .choice-btn {
+    color: #ffffff;
+}
+
+body.dark-mode .reset-btn {
+    background-color: #555;
+}
+
+body.dark-mode .reset-btn:hover {
+    background-color: #777;
 }

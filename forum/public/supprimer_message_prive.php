@@ -1,5 +1,4 @@
 <?php
-session_start();
 $estAjax = !empty($_POST['ajax']);
 
 require_once __DIR__ . '/../config/database.php';
@@ -71,5 +70,3 @@ if ($estAjax){
 require_once __DIR__ . '/../includes/header.php';
 header('Location: conversation.php?id_utilisateur=' . $id_interlocuteur);
 exit;
-?>
-<?php require_once __DIR__ . '/../includes/footer.php' ?>
