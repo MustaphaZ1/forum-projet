@@ -26,7 +26,9 @@ function getPDO(): PDO {
         PDO::ATTR_EMULATE_PREPARES=>false,
     ];
     try{
-        return new PDO($dsn,$user,$password,$options);
+        $pdo = new PDO($dsn,$user,$password,$options);
+        $pdo->exec("SET time_zone = 'Europe/Paris'");
+        return $pdo;
     }catch (PDOException $e){
         die('Erreur de connexion : '.$e->getMessage());
     }

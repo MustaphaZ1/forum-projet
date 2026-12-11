@@ -57,7 +57,7 @@ if (!in_array($page_actuelle, $pages_messagerie, true)) {
     			<a class="navbar-brand" href="/index.php" id="titre">
                   FORUM
                 </a>
-                <div class="ms-auto d-flex flex-wrap align-items-center justify-content-end gap-2">
+                <div class="ms-auto d-flex flex-nowrap align-items-center justify-content-end gap-2">
                     <?php if (isset($_SESSION['pseudo'])): ?>
                     <!-- Menu déroulant Notifications -->
                     <div class="position-relative me-3" id="notif-container">
@@ -152,6 +152,7 @@ async function majBadgeNotificationsForum(){
                 let actionTexte = 'a répondu dans';
                 if (n.type === 'mention') actionTexte = 't\'a mentionné dans';
                 if (n.type === 'reponse_et_mention') actionTexte = 'a répondu et t\'a mentionné dans';
+                if (n.type === 'like') actionTexte = 'a aimé ton message dans';
                 return `
                 <a href="${n.lien}" data-id="${n.id}" class="notif-item ${classeLu}">
                     <div style="font-size: 0.85rem; margin-bottom: 4px;"><strong>${n.auteur}</strong> ${actionTexte} <strong>${n.sujet}</strong>.</div>
