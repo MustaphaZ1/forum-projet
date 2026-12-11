@@ -1,0 +1,40 @@
+# ==========================================
+# SÉCURITÉ : Ne jamais envoyer ces fichiers sur Git
+# ==========================================
+.env
+.env.local
+.env.example
+config/cle_secrete.php
+config/.derniere_purge
+
+# ==========================================
+# DÉPENDANCES (Dossier généré par Composer)
+# ==========================================
+/vendor/
+
+# ==========================================
+# LOGS ET ERREURS
+# ==========================================
+error_log
+*.log
+
+# ==========================================
+# FICHIERS SYSTÈME (Mac / Windows)
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# ÉDITEURS DE CODE (VS Code, PhpStorm, etc.)
+# ==========================================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ==========================================
+# FICHIERS TEMPORAIRES
+# ==========================================
+*.tmp
+*.swp
